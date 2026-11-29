@@ -376,7 +376,7 @@ figcaption { margin-top: 2px; font-size: 12px; }
       <nav id="wiki-nav" aria-label="文書一覧"><h2 class="sidebar-heading">ホーム</h2>
 <ul class="tree"><li class="bullet"><a href="#doc--home">開発Wikiトップ</a></li></ul>
 <h2 class="sidebar-heading">HestiaEngine</h2>
-<ul class="tree"><li><details open><summary>設計・規約</summary><ul class="tree"><li class="bullet"><a href="#doc--hestia-class-design">設計方針</a></li><li class="bullet"><a href="#doc--hestia-naming">命名規則</a></li><li class="bullet"><a href="#doc--hestia-boundary">Subsystem / API境界</a></li><li class="bullet"><a href="#doc--hestia-transform-parallel">Transform並列化</a></li></ul></details></li><li><details><summary>クラス・システム</summary><ul class="tree"><li class="bullet"><a href="#doc--hestia-application">Application</a></li><li class="bullet"><a href="#doc--hestia-engine">Engine</a></li><li class="bullet"><a href="#doc--hestia-time">Time</a></li><li class="bullet"><a href="#doc--hestia-asset-system">Asset System</a></li><li class="bullet"><a href="#doc--hestia-asset-type">Asset Type</a></li><li class="bullet"><a href="#doc--hestia-material-shader">Material Shader</a></li><li class="bullet"><a href="#doc--hestia-material">Material</a></li><li class="bullet"><a href="#doc--hestia-class-template">クラス設計テンプレート</a></li></ul></details></li></ul>
+<ul class="tree"><li><details open><summary>設計・規約</summary><ul class="tree"><li class="bullet"><a href="#doc--hestia-class-design">設計方針</a></li><li class="bullet"><a href="#doc--hestia-naming">命名規則</a></li><li class="bullet"><a href="#doc--hestia-boundary">Subsystem / API境界</a></li><li class="bullet"><a href="#doc--hestia-transform-parallel">Transform並列化</a></li></ul></details></li><li><details><summary>クラス・システム</summary><ul class="tree"><li class="bullet"><a href="#doc--hestia-application">Application</a></li><li class="bullet"><a href="#doc--hestia-engine">Engine</a></li><li class="bullet"><a href="#doc--hestia-time">Time</a></li><li class="bullet"><a href="#doc--hestia-asset-system">Asset System</a></li><li class="bullet"><a href="#doc--hestia-asset-type">Asset Type</a></li><li class="bullet"><a href="#doc--hestia-material-shader">Material Shader</a></li><li class="bullet"><a href="#doc--hestia-material">Material</a></li><li class="bullet"><a href="#doc--hestia-class-template">クラス設計テンプレート</a></li></ul></details></li><li><details><summary>SDK・ビルド環境</summary><ul class="tree"><li class="bullet"><a href="#doc--hestia-sdk-architecture">SDK構成・ゲーム開発環境</a></li><li class="bullet"><a href="#doc--hestia-sdk-parallel">エンジン・ゲーム並行開発</a></li><li class="bullet"><a href="#doc--hestia-sdk-packaging">ゲームパッケージング</a></li></ul></details></li></ul>
 <h2 class="sidebar-heading">LEIR（仮題）</h2>
 <ul class="tree"><li><details><summary>ゲーム全体</summary><ul class="tree"><li class="bullet"><a href="#doc--leir-overview">ゲーム概要</a></li><li class="bullet"><a href="#doc--leir-characters">キャラクター</a></li><li class="bullet"><a href="#doc--leir-combat">戦闘仕様</a></li><li class="bullet"><a href="#doc--leir-combat-scale">戦闘規模</a></li><li class="bullet"><a href="#doc--leir-enemies">敵・ボス</a></li><li class="bullet"><a href="#doc--leir-roguelite">部屋・ショップ</a></li></ul></details></li><li><details><summary>モーション</summary><ul class="tree"><li class="bullet"><a href="#doc--leir-motion-common">モーション共通</a></li><li class="bullet"><a href="#doc--leir-motion-wws">弱 → 弱 → 強</a></li><li class="bullet"><a href="#doc--leir-motion-wss">弱 → 強 → 強</a></li><li class="bullet"><a href="#doc--leir-motion-standalone">単発強</a></li><li class="bullet"><a href="#doc--leir-motion-shooting">撮影チェック</a></li></ul></details></li><li><details><summary>ステージ</summary><ul class="tree"><li class="bullet"><a href="#doc--leir-stage-common">ステージ共通</a></li><li class="bullet"><a href="#doc--leir-stage-grassland">草原ステージ</a></li><li class="bullet"><a href="#doc--leir-stage-ruins">遺跡ステージ</a></li></ul></details></li></ul></nav>
     </aside>
@@ -3103,6 +3103,471 @@ private:
 <li>C++識別子は <a href="#doc--hestia-naming">NamingConvention</a> に従う。</li>
 <li>設計上必要のない説明や実装詳細は書きすぎない。</li>
 </ul>
+</article>
+</section>
+<section class="wiki-page" data-title="SDK構成・ゲーム開発環境">
+  <nav class="breadcrumbs" aria-label="パンくず"><a href="#doc--home">ホーム</a><span aria-hidden="true">/</span><span>SDK構成・ゲーム開発環境</span></nav>
+  <article aria-labelledby="doc--hestia-sdk-architecture"><h1 id="doc--hestia-sdk-architecture">SDK構成・ゲーム開発環境</h1>
+<blockquote>
+<p>作成: 2026-11-29<br>状態: 設計方針（未実装）<br>関連: <a href="#doc--hestia-sdk-parallel">並行開発環境</a> / <a href="#doc--hestia-sdk-packaging">パッケージング</a></p>
+</blockquote>
+<h2 id="doc--hestia-sdk-architecture--1-基本方針">1. 基本方針</h2>
+<p>エンジンとゲームのリポジトリ、Solution、ビルド環境を分離する。</p>
+<p>ゲームプロジェクトはHestiaをSDKとして参照し、Game.dllをビルドする。ゲーム側からエンジン自体のビルドは行わない。</p>
+<p>SDKはビルド済みのエンジン成果物、公開ヘッダー、ライブラリ、開発ツール、標準アセット、ビルド設定を提供する。</p>
+<h2 id="doc--hestia-sdk-architecture--2-ゲームプロジェクト構成">2. ゲームプロジェクト構成</h2>
+<pre><code class="language-text">GameProject/
+├── GameProject.sln
+├── Directory.Build.props
+├── Game.vcxproj
+├── Game.vcxproj.filters
+├── Assets/
+├── ProjectSettings/
+├── GeneratedScript/
+└── Build/
+</code></pre>
+<p>ゲーム側は単一のGameプロジェクトを基本とする。ゲーム全体で共通する設定は <code>Directory.Build.props</code> で管理する。</p>
+<h2 id="doc--hestia-sdk-architecture--3-ビルド構成">3. ビルド構成</h2>
+<p>従来のDebug／ReleaseとEditor／Gameの組み合わせを廃止し、用途別のビルド構成に変更する。</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="表"><table>
+<thead>
+<tr>
+<th>構成</th>
+<th>Hestia</th>
+<th>ゲーム</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Editor</td>
+<td>○</td>
+<td>○</td>
+<td>ゲーム制作・編集</td>
+</tr>
+<tr>
+<td>Development</td>
+<td>○</td>
+<td>○</td>
+<td>ゲーム開発・動作検証</td>
+</tr>
+<tr>
+<td>Shipping</td>
+<td>○</td>
+<td>○</td>
+<td>ゲーム配布</td>
+</tr>
+<tr>
+<td>Test</td>
+<td>○</td>
+<td>―</td>
+<td>エンジンのテスト</td>
+</tr>
+</tbody></table>
+</div><p>Editor・Development・Shippingでは、最適化、Release CRT（/MD）、デバッグ情報生成を共通で使用する。</p>
+<p>DevelopmentはShippingに開発・診断機能を追加した構成とし、EditorはDevelopmentに編集機能を追加した構成とする。</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="表"><table>
+<thead>
+<tr>
+<th>機能</th>
+<th>Editor</th>
+<th>Development</th>
+<th>Shipping</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最適化</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+</tr>
+<tr>
+<td>PDB生成</td>
+<td>○</td>
+<td>○</td>
+<td>○</td>
+</tr>
+<tr>
+<td>ImGui</td>
+<td>○</td>
+<td>×</td>
+<td>×</td>
+</tr>
+<tr>
+<td>ネイティブメニュー</td>
+<td>○</td>
+<td>×</td>
+<td>×</td>
+</tr>
+<tr>
+<td>Scene編集機能</td>
+<td>○</td>
+<td>×</td>
+<td>×</td>
+</tr>
+<tr>
+<td>ログファイル出力</td>
+<td>○</td>
+<td>○</td>
+<td>×</td>
+</tr>
+<tr>
+<td>開発・診断機能</td>
+<td>○</td>
+<td>○</td>
+<td>×</td>
+</tr>
+</tbody></table>
+</div><p>Shippingでも、実行時に必要なエラー処理や安全性の検証は維持する。</p>
+<h3 id="doc--hestia-sdk-architecture--構成マクロ">構成マクロ</h3>
+<div class="table-scroll" role="region" tabindex="0" aria-label="表"><table>
+<thead>
+<tr>
+<th>マクロ</th>
+<th>Editor</th>
+<th>Development</th>
+<th>Shipping</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HESTIA_EDITOR</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>HESTIA_DEVELOPMENT</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>HESTIA_TEST</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody></table>
+</div><p>構成マクロはMSBuildのプロパティから定義し、エンジンとゲームで共用する。0も定義するため、判定には <code>#if</code> を使用する。</p>
+<h2 id="doc--hestia-sdk-architecture--4-ビルド設定">4. ビルド設定</h2>
+<p>propsは構成別ではなく、責務別に分離する。</p>
+<pre><code class="language-text">Props/
+├── Hestia_Internal.props
+├── Hestia_SDK.props
+├── Hestia_Paths.props
+├── Hestia_Configuration.props
+├── Hestia_Common.props
+├── Hestia_SDK.targets
+└── GameScripts.props
+</code></pre>
+<div class="table-scroll" role="region" tabindex="0" aria-label="表"><table>
+<thead>
+<tr>
+<th>ファイル</th>
+<th>責務</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Hestia_Internal.props</td>
+<td>エンジン内部向け設定の入口</td>
+</tr>
+<tr>
+<td>Hestia_SDK.props</td>
+<td>ゲーム開発向け設定の入口・SDK参照・起動設定</td>
+</tr>
+<tr>
+<td>Hestia_Paths.props</td>
+<td>参照パス・出力先の定義</td>
+</tr>
+<tr>
+<td>Hestia_Configuration.props</td>
+<td>構成別設定・マクロの定義</td>
+</tr>
+<tr>
+<td>Hestia_Common.props</td>
+<td>共通コンパイル・リンク設定</td>
+</tr>
+<tr>
+<td>Hestia_SDK.targets</td>
+<td>SDK成果物の差分同期</td>
+</tr>
+<tr>
+<td>GameScripts.props</td>
+<td>Scriptコード生成</td>
+</tr>
+</tbody></table>
+</div><p>エンジン内部とゲームプロジェクトは、それぞれ対応する入口propsを読み込む。</p>
+<pre><code class="language-text">Hestia_Internal.props
+├── Hestia_Paths.props
+├── Hestia_Configuration.props
+└── Hestia_Common.props
+
+Hestia_SDK.props
+├── Hestia_Paths.props
+├── Hestia_Configuration.props
+├── Hestia_Common.props
+└── GameScripts.props
+</code></pre>
+<p>ゲームプロジェクトでは、追加でHestia_SDK.targetsを読み込む。</p>
+<p>全構成で同じpropsを使用し、構成別の設定はprops内部の条件分岐によって適用する。</p>
+<h2 id="doc--hestia-sdk-architecture--5-ルートパス">5. ルートパス</h2>
+<p>各リポジトリ直下のDirectory.Build.propsでルートパスを定義する。</p>
+<h3 id="doc--hestia-sdk-architecture--エンジン側">エンジン側</h3>
+<pre><code class="language-xml">&lt;Project&gt;
+    &lt;PropertyGroup&gt;
+        &lt;HestiaRoot&gt;$(MSBuildThisFileDirectory)&lt;/HestiaRoot&gt;
+    &lt;/PropertyGroup&gt;
+&lt;/Project&gt;
+</code></pre>
+<h3 id="doc--hestia-sdk-architecture--ゲーム側">ゲーム側</h3>
+<pre><code class="language-xml">&lt;Project&gt;
+    &lt;PropertyGroup&gt;
+        &lt;GameRepositoryRoot&gt;$(MSBuildThisFileDirectory)&lt;/GameRepositoryRoot&gt;
+        &lt;HestiaRoot&gt;$(LOCALAPPDATA)\Hestia\SDK\dev&lt;/HestiaRoot&gt;
+    &lt;/PropertyGroup&gt;
+&lt;/Project&gt;
+</code></pre>
+<p>Directory.Build.propsは各リポジトリが所有し、SDK共通のビルド設定は含めない。</p>
+<p>各プロジェクトは、定義されたHestiaRootを使用して入口propsを読み込む。</p>
+<p>SDK内部の参照パス、アセットパス、出力先はHestia_Paths.propsで構築する。</p>
+<p>SDKの参照先とゲーム自身の出力先は分離する。中間生成物は構成・プラットフォーム・プロジェクトごとに分離する。</p>
+<h2 id="doc--hestia-sdk-architecture--6-sdk成果物">6. SDK成果物</h2>
+<p>SDKはEditor・Development・Shippingの各構成に対応する成果物を提供する。</p>
+<div class="table-scroll" role="region" tabindex="0" aria-label="表"><table>
+<thead>
+<tr>
+<th>成果物</th>
+<th>利用方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>公開ヘッダー</td>
+<td>直接参照</td>
+</tr>
+<tr>
+<td>GameCore.lib</td>
+<td>Game.dllへリンク</td>
+</tr>
+<tr>
+<td>Common.lib</td>
+<td>Game.dllへリンク</td>
+</tr>
+<tr>
+<td>Application.exe</td>
+<td>ゲーム出力先へコピー</td>
+</tr>
+<tr>
+<td>Engine.dll</td>
+<td>ゲーム出力先へコピー</td>
+</tr>
+<tr>
+<td>外部依存DLL</td>
+<td>ゲーム出力先へコピー</td>
+</tr>
+<tr>
+<td>PDB</td>
+<td>デバッグ用にコピー</td>
+</tr>
+<tr>
+<td>MetaTool</td>
+<td>直接実行</td>
+</tr>
+<tr>
+<td>GameCodeGenerator</td>
+<td>直接実行</td>
+</tr>
+<tr>
+<td>BuiltinAssets</td>
+<td>直接参照</td>
+</tr>
+</tbody></table>
+</div><p>選択されたビルド構成に対応するSDK成果物を使用し、ヘッダー・ライブラリ・バイナリ間の整合性を維持する。</p>
+<p>成果物のコピーはMSBuildによる差分同期とする。Hestia_SDK.targetsで標準のCopyタスクを利用し、変更のないファイルのコピーを省略する。</p>
+<h2 id="doc--hestia-sdk-architecture--7-ビルド起動">7. ビルド・起動</h2>
+<p>Gameプロジェクトをスタートアッププロジェクトとし、Visual Studioからビルド・実行を行う。</p>
+<p>ビルド・実行時は以下の処理を行う。</p>
+<ol>
+<li>SDK成果物を差分同期する。</li>
+<li>Scriptのコード生成を行う。</li>
+<li>Game.dllをビルドする。</li>
+<li>ゲーム出力先のApplication.exeを起動する。</li>
+</ol>
+<div class="table-scroll" role="region" tabindex="0" aria-label="表"><table>
+<thead>
+<tr>
+<th>構成</th>
+<th>起動環境</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Editor</td>
+<td>編集機能付きゲーム</td>
+</tr>
+<tr>
+<td>Development</td>
+<td>開発・診断機能付きゲーム</td>
+</tr>
+<tr>
+<td>Shipping</td>
+<td>配布相当のゲーム</td>
+</tr>
+</tbody></table>
+</div><p>ビルド・起動に必要な共通設定はSDK側で管理する。</p>
+<h2 id="doc--hestia-sdk-architecture--8-アセット管理">8. アセット管理</h2>
+<p>エンジン標準アセットとゲーム固有アセットを分離する。</p>
+<ul>
+<li>BuiltinAssets：SDKが提供する標準アセット</li>
+<li>Assets：ゲームプロジェクトが管理する固有アセット</li>
+</ul>
+<p>AssetSystem・AssetDBは複数のアセットルートに対応する。</p>
+<p>開発時はSDKのBuiltinAssetsとゲームプロジェクトのAssetsを直接参照する。</p>
+<p>アセットルートは実行時の初期化情報として扱い、Engine.dllに開発環境固有の絶対パスを埋め込まない。</p>
+</article>
+</section>
+<section class="wiki-page" data-title="エンジン・ゲーム並行開発環境">
+  <nav class="breadcrumbs" aria-label="パンくず"><a href="#doc--home">ホーム</a><span aria-hidden="true">/</span><span>エンジン・ゲーム並行開発環境</span></nav>
+  <article aria-labelledby="doc--hestia-sdk-parallel"><h1 id="doc--hestia-sdk-parallel">エンジン・ゲーム並行開発環境</h1>
+<blockquote>
+<p>作成: 2026-11-29<br>状態: 設計方針（未実装）<br>基本仕様: <a href="#doc--hestia-sdk-architecture">SDK構成・ゲーム開発環境</a></p>
+</blockquote>
+<h2 id="doc--hestia-sdk-parallel--1-基本方針">1. 基本方針</h2>
+<p>エンジンとゲームを並行開発する場合、Hestiaリポジトリ自体を開発用SDKとして利用する。</p>
+<p>SDKの生成、配布、インストールは行わず、リポジトリ内のヘッダー、ツール、ビルド成果物、標準アセットを直接参照する。</p>
+<p>通常のSDK利用環境との差異は、SDKの参照先に限定する。</p>
+<h2 id="doc--hestia-sdk-parallel--2-リポジトリ配置">2. リポジトリ配置</h2>
+<p>Hestiaとゲームプロジェクトを同一の親ディレクトリに配置する。</p>
+<p>LEIRでは以下の構成とする。</p>
+<pre><code class="language-text">Development/
+├── Hestia/
+│   ├── Hestia.sln
+│   ├── Directory.Build.props
+│   ├── Application/
+│   ├── Engine/
+│   ├── Common/
+│   ├── GameCore/
+│   ├── Sandbox/
+│   ├── Test/
+│   ├── Tools/
+│   ├── Props/
+│   ├── BuiltinAssets/
+│   └── Build/
+│
+└── LEIR/
+    ├── LEIR.sln
+    ├── Directory.Build.props
+    ├── Game.vcxproj
+    ├── Game.vcxproj.filters
+    ├── Assets/
+    ├── ProjectSettings/
+    ├── GeneratedScript/
+    └── Build/
+</code></pre>
+<p>親ディレクトリの絶対パスは固定しない。</p>
+<p>Hestiaには動作検証用のSandboxを残し、LEIR固有のコードとアセットはLEIRリポジトリで管理する。</p>
+<h2 id="doc--hestia-sdk-parallel--3-sdk参照設定">3. SDK参照設定</h2>
+<p>ゲームプロジェクトのDirectory.Build.propsでHestiaRootを変更する。</p>
+<h3 id="doc--hestia-sdk-parallel--leirdirectorybuildprops">LEIR/Directory.Build.props</h3>
+<pre><code class="language-xml">&lt;Project&gt;
+    &lt;PropertyGroup&gt;
+        &lt;GameRepositoryRoot&gt;$(MSBuildThisFileDirectory)&lt;/GameRepositoryRoot&gt;
+        &lt;HestiaRoot&gt;$([MSBuild]::NormalizePath(&#39;$(GameRepositoryRoot)&#39;, &#39;..&#39;, &#39;Hestia&#39;))&lt;/HestiaRoot&gt;
+    &lt;/PropertyGroup&gt;
+&lt;/Project&gt;
+</code></pre>
+<p>通常のSDK利用環境との違いはHestiaRootの定義のみとする。</p>
+<p>専用のオーバーライド用propsは設けない。</p>
+<p>開発用SDKと配布用SDKは、共通のprops・targetsによって参照可能な配置規約を持つ。</p>
+<h2 id="doc--hestia-sdk-parallel--4-ビルド開発フロー">4. ビルド・開発フロー</h2>
+<p>Hestia.slnとゲーム用Solutionは独立してビルドする。</p>
+<p>ゲーム側からエンジンのビルドは行わない。</p>
+<h3 id="doc--hestia-sdk-parallel--エンジン変更時">エンジン変更時</h3>
+<ol>
+<li>Hestiaを変更する。</li>
+<li>Hestia.slnで使用する構成をビルドする。</li>
+<li>ゲーム用Solutionでビルド・実行する。</li>
+</ol>
+<p>ゲーム側では更新されたSDK成果物を差分同期し、必要に応じてGame.dllを再ビルドする。</p>
+<h3 id="doc--hestia-sdk-parallel--ゲーム変更時">ゲーム変更時</h3>
+<p>ゲーム用Solutionのみでビルド・実行する。</p>
+<p>Editor・Development・Shippingの構成切り替え、コード生成、起動設定は通常のSDK利用環境と共通とする。</p>
+<h2 id="doc--hestia-sdk-parallel--5-複数pcでの開発">5. 複数PCでの開発</h2>
+<p>LEIRでは全PCでHestiaとLEIRの両リポジトリを取得し、並行開発環境を構築する。</p>
+<p>各PCで同じ相対ディレクトリ構成を使用し、Directory.Build.propsを共有する。</p>
+<p>エンジンはdevブランチを利用し、各PCで必要な構成をビルドする。</p>
+<h2 id="doc--hestia-sdk-parallel--6-leirの外部アセット管理">6. LEIRの外部アセット管理</h2>
+<p>大容量アセットおよび制作元データはGoogle Driveで管理する。</p>
+<p>対応する.metaファイルもアセットと同じ場所で管理し、GUIDを維持する。</p>
+<p>ゲーム固有のScript、Scene、PrefabなどはLEIRリポジトリで管理する。</p>
+<p>BuiltinAssetsはHestia側で管理する。</p>
+</article>
+</section>
+<section class="wiki-page" data-title="ゲームパッケージング">
+  <nav class="breadcrumbs" aria-label="パンくず"><a href="#doc--home">ホーム</a><span aria-hidden="true">/</span><span>ゲームパッケージング</span></nav>
+  <article aria-labelledby="doc--hestia-sdk-packaging"><h1 id="doc--hestia-sdk-packaging">ゲームパッケージング</h1>
+<blockquote>
+<p>作成: 2026-11-29<br>状態: 設計方針（未実装）<br>基本仕様: <a href="#doc--hestia-sdk-architecture">SDK構成・ゲーム開発環境</a></p>
+</blockquote>
+<h2 id="doc--hestia-sdk-packaging--1-基本方針">1. 基本方針</h2>
+<p>パッケージングはShipping構成のビルドとは独立した処理とする。</p>
+<p>パッケージング処理はEngineから分離し、独立した開発ツールとして実装する。</p>
+<pre><code class="language-text">Tools/
+├── MetaTool/
+├── GameCodeGenerator/
+└── PackageTool/
+</code></pre>
+<p>PackageToolはゲームのビルドから配布パッケージの生成までを一括して行う。</p>
+<p>Engineは配布されたアセットの読み込みを担当し、パッケージング処理自体は持たない。</p>
+<h2 id="doc--hestia-sdk-packaging--2-packagetoolの責務">2. PackageToolの責務</h2>
+<ul>
+<li>ゲームプロジェクトおよびSDKの参照先の解決</li>
+<li>MSBuildによるShipping構成のゲームビルド</li>
+<li>SDK成果物およびゲーム成果物の収集</li>
+<li>配布用アセットの生成・収集</li>
+<li>開発専用ファイルの除外</li>
+<li>配布パッケージの生成</li>
+</ul>
+<p>アセットの変換・圧縮・最適化など、配布用アセットを生成する処理もPackageTool側の責務とする。</p>
+<p>EngineとPackageToolで共通して必要となるアセット形式の定義やシリアライズ処理は、共通コードとして管理する。</p>
+<h2 id="doc--hestia-sdk-packaging--3-ビルド処理">3. ビルド処理</h2>
+<p>SDKにはShipping構成のエンジン成果物を事前に用意する。</p>
+<p>PackageToolは内部からMSBuildを実行し、ゲームプロジェクトをShipping構成でビルドする。</p>
+<p>エンジン自体のビルドは行わない。</p>
+<p>通常のゲームビルドと同様に、SDKのライブラリ参照、Scriptコード生成、成果物同期を行う。</p>
+<h2 id="doc--hestia-sdk-packaging--4-パッケージング処理">4. パッケージング処理</h2>
+<pre><code class="language-text">PackageTool
+    │
+    ├── プロジェクト・SDKの参照先解決
+    ├── Shipping構成のゲームビルド
+    ├── バイナリの収集
+    ├── アセット処理
+    └── 配布パッケージの生成
+</code></pre>
+<p>開発用SDKと配布用SDKで共通のパッケージング処理を使用する。</p>
+<h2 id="doc--hestia-sdk-packaging--5-配布パッケージ">5. 配布パッケージ</h2>
+<p>配布パッケージには、ゲームの実行に必要な成果物のみを格納する。</p>
+<pre><code class="language-text">Package/
+├── Application.exe
+├── Engine.dll
+├── Game.dll
+├── 外部依存DLL
+├── BuiltinAssets/
+└── Assets/
+</code></pre>
+<p>配布パッケージはSDKおよび開発ツールに依存しない。</p>
+<p>PDBは配布パッケージとは別に保管する。</p>
+<p>アセットルートは実行ファイルの配置先を基準として解決し、開発環境の絶対パスには依存しない。</p>
+<h2 id="doc--hestia-sdk-packaging--6-呼び出し方式">6. 呼び出し方式</h2>
+<p>PackageToolは独立した実行ファイルとして提供する。</p>
+<pre><code class="language-text">Editor ──────┐
+MSBuild ─────┼── PackageTool.exe
+CLI・CI ─────┘
+</code></pre>
+<p>EditorやビルドシステムはPackageToolを外部プロセスとして起動する。</p>
+<p>呼び出し元にはパッケージング処理を実装せず、PackageToolに処理を集約する。</p>
+<p>MSBuildからPackageToolを起動する場合は、通常のBuildとは独立したターゲットとする。</p>
 </article>
 </section>
 <section class="wiki-page" data-title="LEIR — ゲーム概要">

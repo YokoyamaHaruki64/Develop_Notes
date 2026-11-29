@@ -126,6 +126,33 @@
       ]
     },
     {
+      "id": "hestia-sdk-architecture",
+      "documents": [
+        {
+          "id": "hestia-sdk-architecture",
+          "source": "HestiaDesign/SDK/SDKArchitecture.md"
+        }
+      ]
+    },
+    {
+      "id": "hestia-sdk-parallel",
+      "documents": [
+        {
+          "id": "hestia-sdk-parallel",
+          "source": "HestiaDesign/SDK/ParallelDevelopment.md"
+        }
+      ]
+    },
+    {
+      "id": "hestia-sdk-packaging",
+      "documents": [
+        {
+          "id": "hestia-sdk-packaging",
+          "source": "HestiaDesign/SDK/Packaging.md"
+        }
+      ]
+    },
+    {
       "id": "leir-overview",
       "documents": [
         {
@@ -337,6 +364,28 @@
               "type": "link",
               "document": "hestia-class-template",
               "label": "クラス設計テンプレート"
+            }
+          ]
+        },
+        {
+          "type": "tree",
+          "label": "SDK・ビルド環境",
+          "fold": "closed",
+          "items": [
+            {
+              "type": "link",
+              "document": "hestia-sdk-architecture",
+              "label": "SDK構成・ゲーム開発環境"
+            },
+            {
+              "type": "link",
+              "document": "hestia-sdk-parallel",
+              "label": "エンジン・ゲーム並行開発"
+            },
+            {
+              "type": "link",
+              "document": "hestia-sdk-packaging",
+              "label": "ゲームパッケージング"
             }
           ]
         }
