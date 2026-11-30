@@ -54,6 +54,15 @@
       ]
     },
     {
+      "id": "hestia-jolt-physics",
+      "documents": [
+        {
+          "id": "hestia-jolt-physics",
+          "source": "HestiaDesign/JoltPhysicsIntegration.md"
+        }
+      ]
+    },
+    {
       "id": "hestia-application",
       "documents": [
         {
@@ -317,6 +326,11 @@
               "type": "link",
               "document": "hestia-transform-parallel",
               "label": "Transform並列化"
+            },
+            {
+              "type": "link",
+              "document": "hestia-jolt-physics",
+              "label": "Jolt Physics 組み込み"
             }
           ]
         },
