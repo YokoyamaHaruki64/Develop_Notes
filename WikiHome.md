@@ -9,6 +9,7 @@ C++で制作しているゲームエンジンの設計・実装方針をまと�
 - [クラス設計の基本方針](HestiaDesign/ClassDesign.md)
 - [Subsystem / Boundary API / Game Facade](HestiaDesign/SubsystemApiFacadeDesign.md)
 - [TransformProcessの並列化設計](HestiaDesign/TransformProcessParallelization.md)
+- [Jolt Physics 組み込み設計案](HestiaDesign/JoltPhysicsIntegration.md)
 - [命名規則](HestiaDesign/NamingConvention.md)
 
 ## LEIR（仮題）
