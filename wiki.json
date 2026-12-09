@@ -286,6 +286,15 @@
           "source": "MusouGame/Design/Stage_Ruins.md"
         }
       ]
+    },
+    {
+      "id": "technical-directional-light-shadow-map",
+      "documents": [
+        {
+          "id": "technical-directional-light-shadow-map",
+          "source": "TechnicalNotes/Graphics/DirectionalLightShadowMap.md"
+        }
+      ]
     }
   ],
   "nav": [
@@ -496,6 +505,23 @@
               "type": "link",
               "document": "leir-stage-ruins",
               "label": "遺跡ステージ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "技術ノート",
+      "items": [
+        {
+          "type": "tree",
+          "label": "Graphics",
+          "fold": "open",
+          "items": [
+            {
+              "type": "link",
+              "document": "technical-directional-light-shadow-map",
+              "label": "Directional LightのShadowMap生成"
             }
           ]
         }
